@@ -49,14 +49,14 @@ jobs:
           project(consumer C)
           find_package(QuirewiseCcitt 0.9 CONFIG REQUIRED)
           add_executable(consumer main.c)
-          target_link_libraries(consumer PRIVATE Quirewise::Jbig2)
+          target_link_libraries(consumer PRIVATE Quirewise::Ccitt)
           EOF
           cat > main.c <<'EOF'
-          #include "quirewise/jbig2/jbig2.h"
+          #include "quirewise/ccitt/ccitt.h"
           #include <stdio.h>
           int main(void) {
-              printf("%u %zu\n", (unsigned)qwjbig2_abi_version(),
-                     qwjbig2_row_bytes(9));
+              printf("%u %zu\n", (unsigned)qwccitt_abi_version(),
+                     qwccitt_row_bytes(9));
               return 0;
           }
           EOF

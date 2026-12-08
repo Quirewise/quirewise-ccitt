@@ -57,17 +57,17 @@ static unsigned char *read_all(const char *path, size_t *out_size) {
     return data;
 }
 
-static int write_all(const char *path, const void *data, size_t size) {
+static QwStatus write_all(const char *path, const void *data, size_t size) {
     FILE *file = fopen(path, "wb");
-    int ok;
+    int written;
     if (file == NULL) {
-        return 0;
+        return QW_STATUS_ERR_IO;
     }
-    ok = fwrite(data, 1, size, file) == size;
+    written = fwrite(data, 1, size, file) == size;
     if (fclose(file) != 0) {
-        ok = 0;
+        written = 0;
     }
-    return ok;
+    return written ? QW_STATUS_OK : QW_STATUS_ERR_IO;
 }
 
 static const unsigned char *pbm_skip(const unsigned char *cursor,
@@ -136,7 +136,7 @@ static size_t encode_bound(CcittMode mode, uint32_t width, uint32_t height) {
     }
 }
 
-static int encode_with(CcittMode mode, const uint8_t *bits, size_t bits_size,
+static QwStatus encode_with(CcittMode mode, const uint8_t *bits, size_t bits_size,
                        uint32_t width, uint32_t height, uint8_t *out,
                        size_t capacity, size_t *out_size) {
     switch (mode) {
@@ -152,7 +152,7 @@ static int encode_with(CcittMode mode, const uint8_t *bits, size_t bits_size,
     }
 }
 
-static int decode_with(CcittMode mode, const uint8_t *data, size_t size,
+static QwStatus decode_with(CcittMode mode, const uint8_t *data, size_t size,
                        uint32_t width, uint32_t height, uint8_t *out,
                        size_t capacity) {
     switch (mode) {
@@ -178,7 +178,7 @@ static int encode_command(const char *input, const char *output,
     size_t bound;
     unsigned char *encoded;
     size_t encoded_size = 0;
-    int ok;
+    QwStatus ok;
 
     if (data == NULL) {
         fprintf(stderr, "ccitt: cannot read %s\n", input);
@@ -223,14 +223,14 @@ static int encode_command(const char *input, const char *output,
     ok = encode_with(mode, raster, stride * (size_t)height, (uint32_t)width,
                      (uint32_t)height, encoded, bound, &encoded_size);
     free(data);
-    if (!ok) {
+    if (ok != QW_STATUS_OK) {
         fprintf(stderr, "ccitt: cannot encode %s\n", input);
         free(encoded);
         return CCITT_EXIT_FORMAT;
     }
     ok = write_all(output, encoded, encoded_size);
     free(encoded);
-    if (!ok) {
+    if (ok != QW_STATUS_OK) {
         fprintf(stderr, "ccitt: cannot write %s\n", output);
         return CCITT_EXIT_IO;
     }
@@ -246,7 +246,7 @@ static int decode_command(const char *input, const char *output,
     unsigned char *bits;
     char header[64];
     size_t header_size;
-    int ok;
+    QwStatus ok;
 
     if (data == NULL) {
         fprintf(stderr, "ccitt: cannot read %s\n", input);
@@ -266,7 +266,7 @@ static int decode_command(const char *input, const char *output,
     ok = decode_with(mode, data, size, (uint32_t)width, (uint32_t)height, bits,
                      stride * (size_t)height);
     free(data);
-    if (!ok) {
+    if (ok != QW_STATUS_OK) {
         fprintf(stderr, "ccitt: cannot decode %s\n", input);
         free(bits);
         return CCITT_EXIT_FORMAT;
@@ -289,7 +289,7 @@ static int decode_command(const char *input, const char *output,
         free(pbm);
     }
     free(bits);
-    if (!ok) {
+    if (ok != QW_STATUS_OK) {
         fprintf(stderr, "ccitt: cannot write %s\n", output);
         return CCITT_EXIT_IO;
     }

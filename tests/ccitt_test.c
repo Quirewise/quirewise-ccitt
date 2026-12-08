@@ -118,11 +118,11 @@ static void roundtrip(unsigned width, unsigned height, int kind,
     }
     fill_pattern(bits, width, height, kind);
     check(qwccitt_g4_encode(bits, bits_size, width, height, encoded, bound,
-                                 &encoded_size) == 1,
+                                 &encoded_size) == QW_STATUS_OK,
           label);
     check(encoded_size > 0u, label);
     check(qwccitt_g4_decode(encoded, encoded_size, width, height, decoded,
-                                 bits_size) == 1,
+                                 bits_size) == QW_STATUS_OK,
           label);
     check(memcmp(bits, decoded, bits_size) == 0, label);
     free(bits);
@@ -148,10 +148,10 @@ static void roundtrip_g3(unsigned width, unsigned height, int kind) {
     }
     fill_pattern(bits, width, height, kind);
     check(qwccitt_g3_1d_encode(bits, bits_size, width, height, encoded,
-                                    bound, &encoded_size) == 1,
+                                    bound, &encoded_size) == QW_STATUS_OK,
           "g3 encode");
     check(qwccitt_g3_1d_decode(encoded, encoded_size, width, height,
-                                    decoded, bits_size) == 1,
+                                    decoded, bits_size) == QW_STATUS_OK,
           "g3 decode");
     check(memcmp(bits, decoded, bits_size) == 0, "g3 roundtrip");
     free(bits);
@@ -209,9 +209,9 @@ static void test_external_fixture(void) {
         return;
     }
     {
-        int ok = qwccitt_g4_decode(g4, g4_size, width, height, decoded,
+        QwStatus ok = qwccitt_g4_decode(g4, g4_size, width, height, decoded,
                                         expected_size);
-        check(ok == 1, "decodes Pillow-authored Group 4 stream");
+        check(ok == QW_STATUS_OK, "decodes Pillow-authored Group 4 stream");
         if (!ok) {
             /* Report how far decoding gets and the first mismatching row. */
             unsigned probe;
@@ -222,7 +222,7 @@ static void test_external_fixture(void) {
                 int prefix_ok =
                     rows != NULL &&
                     qwccitt_g4_decode(g4, g4_size, width, probe, rows,
-                                           stride * (size_t)probe) == 1;
+                                           stride * (size_t)probe) == QW_STATUS_OK;
                 unsigned bad = 0;
                 int found = 0;
                 unsigned r;
@@ -294,10 +294,10 @@ static void roundtrip_g3_2d(unsigned width, unsigned height, int kind) {
     }
     fill_pattern(bits, width, height, kind);
     check(qwccitt_g3_2d_encode(bits, bits_size, width, height, encoded,
-                                    bound, &encoded_size) == 1,
+                                    bound, &encoded_size) == QW_STATUS_OK,
           "g3 2d encode");
     check(qwccitt_g3_2d_decode(encoded, encoded_size, width, height,
-                                    decoded, bits_size) == 1,
+                                    decoded, bits_size) == QW_STATUS_OK,
           "g3 2d decode");
     check(memcmp(bits, decoded, bits_size) == 0, "g3 2d roundtrip");
     free(bits);
@@ -311,12 +311,12 @@ static void test_minimal_streams(void) {
     unsigned char out[8];
     memset(out, 0xFF, sizeof(out));
     check(qwccitt_g4_decode(white_bit, sizeof(white_bit), 8u, 1u, out,
-                                 sizeof(out)) == 1,
+                                 sizeof(out)) == QW_STATUS_OK,
           "minimal white row decodes");
     check(out[0] == 0x00u, "minimal white row is white");
     memset(out, 0, sizeof(out));
     check(qwccitt_g4_decode(black_bits, sizeof(black_bits), 8u, 1u, out,
-                                 sizeof(out)) == 1,
+                                 sizeof(out)) == QW_STATUS_OK,
           "minimal black row decodes");
     check(out[0] == 0xFFu, "minimal black row is black");
 }
@@ -324,12 +324,12 @@ static void test_minimal_streams(void) {
 static void test_rejects(void) {
     unsigned char out[16];
     static const unsigned char data[4] = {0xFFu, 0xFFu, 0xFFu, 0xFFu};
-    check(qwccitt_g4_decode(data, sizeof(data), 40, 4, out, sizeof(out)) ==
+    check(qwccitt_g4_decode(data, sizeof(data), 40, 4, out, sizeof(out)) == QW_STATUS_OK ==
               0,
           "garbage stream is rejected");
-    check(qwccitt_g4_decode(NULL, 0u, 0u, 0u, out, sizeof(out)) == 0,
+    check(qwccitt_g4_decode(NULL, 0u, 0u, 0u, out, sizeof(out)) != QW_STATUS_OK,
           "zero dimensions are rejected");
-    check(qwccitt_g4_encode(NULL, 0u, 8u, 8u, out, sizeof(out), NULL) == 0,
+    check(qwccitt_g4_encode(NULL, 0u, 8u, 8u, out, sizeof(out), NULL) != QW_STATUS_OK,
           "null encode arguments are rejected");
 }
 

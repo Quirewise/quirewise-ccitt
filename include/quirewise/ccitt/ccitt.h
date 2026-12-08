@@ -24,6 +24,8 @@
  * image.
  */
 
+#include "quirewise/types/status.h"
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -46,18 +48,18 @@ size_t qwccitt_row_bytes(uint32_t width);
  * Decodes an ITU-T T.6 (Group 4) stream into packed bilevel rows.
  * `out_capacity` must be at least qwccitt_row_bytes(width) * height.
  */
-int qwccitt_g4_decode(const uint8_t *data, size_t size, uint32_t width,
+QwStatus qwccitt_g4_decode(const uint8_t *data, size_t size, uint32_t width,
                       uint32_t height, uint8_t *out, size_t out_capacity);
 
 /*
  * Decodes one-dimensional Group 3 rows (PDF CCITTFaxDecode with K == 0).
  * End-of-line markers are tolerated but not required.
  */
-int qwccitt_g3_1d_decode(const uint8_t *data, size_t size, uint32_t width,
+QwStatus qwccitt_g3_1d_decode(const uint8_t *data, size_t size, uint32_t width,
                          uint32_t height, uint8_t *out, size_t out_capacity);
 
 /* Decodes two-dimensional Group 3 rows (T.4, K > 0). */
-int qwccitt_g3_2d_decode(const uint8_t *data, size_t size, uint32_t width,
+QwStatus qwccitt_g3_2d_decode(const uint8_t *data, size_t size, uint32_t width,
                          uint32_t height, uint8_t *out, size_t out_capacity);
 
 /* ---------------------------------------------------------------- encode --- */
@@ -66,7 +68,7 @@ int qwccitt_g3_2d_decode(const uint8_t *data, size_t size, uint32_t width,
 size_t qwccitt_g4_bound(uint32_t width, uint32_t height);
 
 /* Encodes packed bilevel rows as ITU-T T.6. */
-int qwccitt_g4_encode(const uint8_t *bits, size_t bits_size, uint32_t width,
+QwStatus qwccitt_g4_encode(const uint8_t *bits, size_t bits_size, uint32_t width,
                       uint32_t height, uint8_t *out, size_t out_capacity,
                       size_t *out_size);
 
@@ -74,7 +76,7 @@ int qwccitt_g4_encode(const uint8_t *bits, size_t bits_size, uint32_t width,
 size_t qwccitt_g3_1d_bound(uint32_t width, uint32_t height);
 
 /* Encodes one-dimensional Group 3 rows without end-of-line markers. */
-int qwccitt_g3_1d_encode(const uint8_t *bits, size_t bits_size, uint32_t width,
+QwStatus qwccitt_g3_1d_encode(const uint8_t *bits, size_t bits_size, uint32_t width,
                          uint32_t height, uint8_t *out, size_t out_capacity,
                          size_t *out_size);
 
@@ -82,7 +84,7 @@ int qwccitt_g3_1d_encode(const uint8_t *bits, size_t bits_size, uint32_t width,
 size_t qwccitt_g3_2d_bound(uint32_t width, uint32_t height);
 
 /* Encodes two-dimensional Group 3 rows (T.4, K > 0). */
-int qwccitt_g3_2d_encode(const uint8_t *bits, size_t bits_size, uint32_t width,
+QwStatus qwccitt_g3_2d_encode(const uint8_t *bits, size_t bits_size, uint32_t width,
                          uint32_t height, uint8_t *out, size_t out_capacity,
                          size_t *out_size);
 

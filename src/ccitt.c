@@ -299,9 +299,9 @@ static int qw_ccitt_decode_2d_line(QwCcittBits *bits, uint8_t *current,
     return a0 == (int32_t)width;
 }
 
-int qwccitt_g4_decode(const uint8_t *data, size_t size, uint32_t width,
+static int qwccitt_g4_decode_impl(const uint8_t *data, size_t size, uint32_t width,
                            uint32_t height, uint8_t *out,
-                           size_t out_capacity) {
+                           size_t out_capacity){
     QwCcittBits bits;
     uint32_t row;
     size_t stride;
@@ -326,6 +326,14 @@ int qwccitt_g4_decode(const uint8_t *data, size_t size, uint32_t width,
     }
     return 1;
 }
+QwStatus qwccitt_g4_decode(const uint8_t *data, size_t size, uint32_t width,
+                           uint32_t height, uint8_t *out,
+                           size_t out_capacity) {
+    return qwccitt_g4_decode_impl(data, size, width, height, out, out_capacity)
+               ? QW_STATUS_OK
+               : QW_STATUS_ERR_FORMAT;
+}
+
 
 /* Skips a T.4 EOL marker (eleven or more zeros followed by a one). TIFF
  * writers pad rows to byte boundaries before the marker, so up to seven extra
@@ -372,9 +380,9 @@ static int qw_ccitt_decode_1d_line(QwCcittBits *bits, uint8_t *current,
     return 1;
 }
 
-int qwccitt_g3_1d_decode(const uint8_t *data, size_t size, uint32_t width,
+static int qwccitt_g3_1d_decode_impl(const uint8_t *data, size_t size, uint32_t width,
                               uint32_t height, uint8_t *out,
-                              size_t out_capacity) {
+                              size_t out_capacity){
     QwCcittBits bits;
     uint32_t row;
     size_t stride;
@@ -398,12 +406,20 @@ int qwccitt_g3_1d_decode(const uint8_t *data, size_t size, uint32_t width,
     }
     return 1;
 }
+QwStatus qwccitt_g3_1d_decode(const uint8_t *data, size_t size, uint32_t width,
+                              uint32_t height, uint8_t *out,
+                              size_t out_capacity) {
+    return qwccitt_g3_1d_decode_impl(data, size, width, height, out, out_capacity)
+               ? QW_STATUS_OK
+               : QW_STATUS_ERR_FORMAT;
+}
+
 
 /* T.4 two-dimensional (K > 0): every line starts with an EOL marker and a
  * one-bit line-type flag (1 = one-dimensional, 0 = two-dimensional). */
-int qwccitt_g3_2d_decode(const uint8_t *data, size_t size, uint32_t width,
+static int qwccitt_g3_2d_decode_impl(const uint8_t *data, size_t size, uint32_t width,
                               uint32_t height, uint8_t *out,
-                              size_t out_capacity) {
+                              size_t out_capacity){
     QwCcittBits bits;
     uint32_t row;
     size_t stride;
@@ -439,6 +455,14 @@ int qwccitt_g3_2d_decode(const uint8_t *data, size_t size, uint32_t width,
     }
     return 1;
 }
+QwStatus qwccitt_g3_2d_decode(const uint8_t *data, size_t size, uint32_t width,
+                              uint32_t height, uint8_t *out,
+                              size_t out_capacity) {
+    return qwccitt_g3_2d_decode_impl(data, size, width, height, out, out_capacity)
+               ? QW_STATUS_OK
+               : QW_STATUS_ERR_FORMAT;
+}
+
 
 /* ------------------------------------------------------------- encoding --- */
 
@@ -529,9 +553,9 @@ size_t qwccitt_g3_1d_bound(uint32_t width, uint32_t height) {
     return ((size_t)width * 2u + 16u) * (size_t)height;
 }
 
-int qwccitt_g3_1d_encode(const uint8_t *bits, size_t bits_size,
+static int qwccitt_g3_1d_encode_impl(const uint8_t *bits, size_t bits_size,
                               uint32_t width, uint32_t height, uint8_t *out,
-                              size_t out_capacity, size_t *out_size) {
+                              size_t out_capacity, size_t *out_size){
     QwCcittWriter writer;
     size_t stride;
     uint32_t row;
@@ -567,10 +591,18 @@ int qwccitt_g3_1d_encode(const uint8_t *bits, size_t bits_size,
     *out_size = (writer.bits + 7u) / 8u;
     return 1;
 }
+QwStatus qwccitt_g3_1d_encode(const uint8_t *bits, size_t bits_size,
+                              uint32_t width, uint32_t height, uint8_t *out,
+                              size_t out_capacity, size_t *out_size) {
+    return qwccitt_g3_1d_encode_impl(bits, bits_size, width, height, out, out_capacity, out_size)
+               ? QW_STATUS_OK
+               : QW_STATUS_ERR_FORMAT;
+}
 
-int qwccitt_g4_encode(const uint8_t *bits, size_t bits_size,
+
+static int qwccitt_g4_encode_impl(const uint8_t *bits, size_t bits_size,
                            uint32_t width, uint32_t height, uint8_t *out,
-                           size_t out_capacity, size_t *out_size) {
+                           size_t out_capacity, size_t *out_size){
     QwCcittWriter writer;
     size_t stride;
     uint32_t row;
@@ -624,6 +656,14 @@ int qwccitt_g4_encode(const uint8_t *bits, size_t bits_size,
     *out_size = (writer.bits + 7u) / 8u;
     return 1;
 }
+QwStatus qwccitt_g4_encode(const uint8_t *bits, size_t bits_size,
+                           uint32_t width, uint32_t height, uint8_t *out,
+                           size_t out_capacity, size_t *out_size) {
+    return qwccitt_g4_encode_impl(bits, bits_size, width, height, out, out_capacity, out_size)
+               ? QW_STATUS_OK
+               : QW_STATUS_ERR_FORMAT;
+}
+
 
 size_t qwccitt_g3_2d_bound(uint32_t width, uint32_t height) {
     if (!qw_ccitt_dimensions_ok(width, height)) {
@@ -633,9 +673,9 @@ size_t qwccitt_g3_2d_bound(uint32_t width, uint32_t height) {
     return ((size_t)width * 2u + 24u) * (size_t)height;
 }
 
-int qwccitt_g3_2d_encode(const uint8_t *bits, size_t bits_size,
+static int qwccitt_g3_2d_encode_impl(const uint8_t *bits, size_t bits_size,
                               uint32_t width, uint32_t height, uint8_t *out,
-                              size_t out_capacity, size_t *out_size) {
+                              size_t out_capacity, size_t *out_size){
     QwCcittWriter writer;
     size_t stride;
     uint32_t row;
@@ -692,3 +732,11 @@ int qwccitt_g3_2d_encode(const uint8_t *bits, size_t bits_size,
     *out_size = (writer.bits + 7u) / 8u;
     return 1;
 }
+QwStatus qwccitt_g3_2d_encode(const uint8_t *bits, size_t bits_size,
+                              uint32_t width, uint32_t height, uint8_t *out,
+                              size_t out_capacity, size_t *out_size) {
+    return qwccitt_g3_2d_encode_impl(bits, bits_size, width, height, out, out_capacity, out_size)
+               ? QW_STATUS_OK
+               : QW_STATUS_ERR_FORMAT;
+}
+

@@ -101,6 +101,6 @@ self-contained repository. See that repository's `tests/data/PROVENANCE.md`.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE) and [SECURITY.md](SECURITY.md).
+Apache-2.0. See [LICENSE](LICENSE) and [SECURITY.md](SECURITY.md).
 
 Part of the Quirewise codec family.
